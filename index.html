@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Citatio — Pemeriksa & Konverter Sitasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4f1ea; --ink:#1a1a1a; --muted:#5a5346; --line:#1a1a1a;
+    --accent:#b07a2c; --accent-dark:#9a6724; --soft:#e7e1d3; --white:#fffdf8;
+    --green:#27632a; --green-bg:#e3efe1; --red:#922b21; --red-bg:#fbe9e7;
+    --amber:#8a5e1f; --amber-bg:#fdf0e3;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Fraunces',Georgia,serif;padding:32px 16px;line-height:1.5;}
+  .wrap{max-width:760px;margin:0 auto;}
+  header{border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:24px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand svg{width:32px;height:32px;}
+  h1{font-size:clamp(30px,6vw,42px);font-weight:900;margin:0;letter-spacing:-.02em;}
+  .sub{font-family:'Inter',system-ui;font-size:14px;color:var(--muted);font-style:italic;margin-top:6px;}
+  .ui{font-family:'Inter',system-ui;}
+
+  .tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+  .tab{font-family:'Inter',system-ui;font-weight:600;font-size:14px;padding:10px 16px;border:2px solid var(--ink);background:transparent;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.15s;}
+  .tab:hover{background:var(--soft);}
+  .tab.active{background:var(--ink);color:var(--paper);}
+
+  label{font-family:'Inter',system-ui;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;display:block;margin-bottom:5px;}
+  textarea,select{font-family:'Inter',system-ui;font-size:15px;width:100%;background:var(--white);border:2px solid var(--ink);padding:11px 12px;color:var(--ink);}
+  textarea{resize:vertical;}
+  textarea:focus,select:focus{outline:none;box-shadow:0 0 0 3px var(--accent);}
+
+  .panel{background:var(--white);border:2px solid var(--ink);padding:18px;box-shadow:0 1px 0 #ddd6c5,0 22px 40px -28px rgba(40,30,10,.4);}
+  .selrow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:18px 0;}
+  .selrow > div{flex:1;min-width:130px;}
+  .arrow{font-size:20px;color:var(--muted);padding-bottom:9px;}
+
+  .btn{font-family:'Inter',system-ui;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;padding:13px 26px;background:var(--accent);color:#fff;border:2px solid var(--ink);cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:8px;}
+  .btn:hover{background:var(--accent-dark);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  .result{margin-top:24px;animation:fade .4s ease both;}
+  @keyframes fade{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+  .badge{font-family:'Inter',system-ui;font-size:13px;font-weight:700;padding:7px 12px;display:inline-flex;gap:7px;align-items:center;border:2px solid;margin-bottom:14px;}
+  .badge.ok{background:var(--green-bg);border-color:var(--green);color:var(--green);}
+  .badge.warn{background:var(--amber-bg);border-color:var(--accent);color:var(--amber);}
+  .errlist{font-family:'Inter',system-ui;font-size:14px;color:var(--muted);margin:0 0 18px;padding:0;list-style:none;}
+  .errlist li{display:flex;gap:8px;margin-bottom:8px;}
+  .errlist li::before{content:"›";color:var(--accent);font-weight:700;}
+  .result-card{position:relative;background:var(--white);border:2px solid var(--ink);padding:20px;box-shadow:0 1px 0 #ddd6c5,0 22px 40px -28px rgba(40,30,10,.4);}
+  .result-tag{font-family:'Inter',system-ui;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:8px;}
+  .citation{font-size:16px;line-height:1.6;padding-right:44px;}
+  .copy{position:absolute;top:16px;right:16px;background:transparent;border:2px solid var(--ink);padding:7px;cursor:pointer;display:flex;}
+  .copy:hover{background:var(--soft);}
+  .copy svg{width:15px;height:15px;}
+
+  .alert{font-family:'Inter',system-ui;font-size:14px;padding:14px;border:2px solid var(--red);background:var(--red-bg);color:var(--red);margin-top:18px;display:flex;gap:8px;align-items:flex-start;}
+  .loading{font-family:'Inter',system-ui;font-size:13px;color:var(--muted);font-style:italic;}
+  footer{font-family:'Inter',system-ui;font-size:12px;color:#8a8270;margin-top:44px;padding-top:20px;border-top:1px solid #d8d1c0;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <h1>Citatio</h1>
+    </div>
+    <p class="sub">Pemeriksa & konverter sitasi — tempel teks bebas, biarkan AI yang membaca. APA · MLA · Chicago · Harvard · Vancouver · IEEE · Turabian</p>
+  </header>
+
+  <div class="tabs ui">
+    <button class="tab active" data-mode="fix">🩹 Betulkan Sitasi</button>
+    <button class="tab" data-mode="convert">⇄ Konversi Gaya</button>
+  </div>
+
+  <div class="panel">
+    <label>Tempel sitasi (teks bebas, format apa pun)</label>
+    <textarea id="input" rows="5" placeholder="Contoh: Halim Talli, Tugas dan fungsi Badan Penasihatan dan Pelestarian Perkawinan (BP4) di Kabupaten Gowa, Jurnal Al-Qadau, No. 2 Desember 2019, hlm. 134."></textarea>
+
+    <div class="selrow">
+      <div>
+        <label id="srclabel">Gaya Sitasi</label>
+        <select id="src"></select>
+      </div>
+      <div class="arrow" id="arrow" style="display:none;">→</div>
+      <div id="tgtwrap" style="display:none;">
+        <label>Ke</label>
+        <select id="tgt"></select>
+      </div>
+    </div>
+
+    <button class="btn" id="go">Periksa & Betulkan</button>
+    <span class="loading" id="status" style="margin-left:12px;"></span>
+  </div>
+
+  <div id="error-box"></div>
+  <div id="result"></div>
+
+  <footer class="ui">
+    Memakai Gemini API tier gratis. Selalu cek ulang hasil dengan pedoman resmi gaya sitasi, karena aturan kadang diperbarui dan AI tidak selalu sempurna.
+  </footer>
+</div>
+
+<script>
+const STYLES=["APA","MLA","Chicago","Harvard","Vancouver","IEEE","Turabian"];
+let mode="fix";
+
+const src=document.getElementById("src"), tgt=document.getElementById("tgt");
+STYLES.forEach(s=>{src.add(new Option(s,s));tgt.add(new Option(s,s));});
+tgt.value="MLA";
+
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick=()=>{
+    mode=t.dataset.mode;
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    const conv=mode==="convert";
+    document.getElementById("arrow").style.display=conv?"block":"none";
+    document.getElementById("tgtwrap").style.display=conv?"block":"none";
+    document.getElementById("srclabel").textContent=conv?"Dari":"Gaya Sitasi";
+    document.getElementById("go").textContent=conv?"Konversi":"Periksa & Betulkan";
+    clearOut();
+  };
+});
+
+function clearOut(){document.getElementById("result").innerHTML="";document.getElementById("error-box").innerHTML="";}
+function showError(m){document.getElementById("error-box").innerHTML=`<div class="alert"><span>⚠</span><span>${m}</span></div>`;}
+
+const COPY=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+const CHECK=`<svg viewBox="0 0 24 24" fill="none" stroke="#27632a" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>`;
+
+async function callGemini(prompt){
+  const res=await fetch("/api/cite",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({prompt})
+  });
+  if(!res.ok){
+    if(res.status===429) throw new Error("RATE");
+    throw new Error("HTTP_"+res.status);
+  }
+  return await res.json();
+}
+
+async function run(){
+  clearOut();
+  const input=document.getElementById("input").value.trim();
+  if(!input){showError("Tempel sitasi terlebih dahulu.");return;}
+  const go=document.getElementById("go"), status=document.getElementById("status");
+  go.disabled=true; status.textContent="Memproses…";
+
+  try{
+    let prompt;
+    const s=src.value;
+    if(mode==="fix"){
+      prompt=`Kamu ahli sitasi akademik. Analisis sitasi berikut yang seharusnya bergaya ${s}.
+Sitasi: """${input}"""
+Periksa kesalahan format, tanda baca, urutan elemen, kapitalisasi, dan italik (tandai italik dengan *teks*).
+Balas HANYA JSON valid: {"isCorrect":boolean,"corrected":"sitasi yang dibetulkan gaya ${s}","errors":["daftar kesalahan bahasa Indonesia, kosong jika benar"]}`;
+    }else{
+      const t=tgt.value;
+      prompt=`Kamu ahli sitasi akademik. Konversi sitasi dari gaya ${s} ke ${t}.
+Sitasi (${s}): """${input}"""
+Betulkan dulu jika ada kesalahan, lalu konversikan akurat ke ${t}. Tandai italik dengan *teks*.
+Balas HANYA JSON valid: {"converted":"sitasi gaya ${t}","notes":["catatan perubahan utama bahasa Indonesia"]}`;
+    }
+    const r=await callGemini(prompt);
+    renderResult(r);
+  }catch(e){
+    if(e.message==="RATE") showError("Kuota gratis hari ini habis. Coba lagi besok.");
+    else showError("Terjadi kesalahan saat memproses. Coba lagi.");
+    console.error(e);
+  }finally{go.disabled=false;status.textContent="";}
+}
+
+function rich(t){return (t||"").replace(/\*([^*]+)\*/g,"<em>$1</em>");}
+
+function renderResult(r){
+  let head="";
+  if(mode==="fix"){
+    head = r.isCorrect
+      ? `<div class="badge ok">${CHECK} Sitasi sudah benar</div>`
+      : `<div class="badge warn">⚠ Ditemukan ${(r.errors||[]).length} kesalahan</div>`;
+    if(!r.isCorrect && r.errors?.length)
+      head+=`<ul class="errlist">${r.errors.map(e=>`<li>${e}</li>`).join("")}</ul>`;
+  }else{
+    if(r.notes?.length)
+      head=`<ul class="errlist">${r.notes.map(n=>`<li>${n}</li>`).join("")}</ul>`;
+  }
+  const out=mode==="fix"?r.corrected:r.converted;
+  const label=mode==="fix"?src.value:tgt.value;
+  document.getElementById("result").innerHTML=`
+    <div class="result">
+      ${head}
+      <div class="result-card">
+        <div class="result-tag">Hasil — ${label}</div>
+        <div class="citation" id="cit">${rich(out)}</div>
+        <button class="copy" id="cp" title="Salin">${COPY}</button>
+      </div>
+    </div>`;
+  document.getElementById("cp").onclick=function(){
+    navigator.clipboard.writeText(document.getElementById("cit").innerText.trim());
+    this.innerHTML=CHECK; setTimeout(()=>this.innerHTML=COPY,1800);
+  };
+}
+
+document.getElementById("go").onclick=run;
+</script>
+</body>
+</html>
